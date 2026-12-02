@@ -1,0 +1,8 @@
+101;Fone Bluetooth Studio;Eletronicos;399.90;35.00;15
+105;Teclado Mecanico RGB;Informatica;250.00;20.00;30
+110;Cafeteira Compacta;Casa;189.90;10.00;12
+115;Mouse Gamer Sem Fio;Informatica;149.90;15.00;25
+120;Smartwatch Sport;Eletronicos;450.00;50.00;8
+130;Mochila Executiva;Acessorios;120.00;0.00;40
+142;Monitor 24 Polegadas;Informatica;899.00;12.00;6
+150;Caixa de Som Portatil;Eletronicos;210.00;25.00;18
