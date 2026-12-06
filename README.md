@@ -1,98 +1,136 @@
-# 🏷️ Sistema de Gestão de Catálogo de Produtos — Achô
+# Sistema de Gerenciamento de Produtos
 
-Sistema de console desenvolvido em **C++** como projeto interdisciplinar das disciplinas de **Estrutura de Dados** e **Programação Orientada a Objetos (POO)**. O software aplica os conceitos e a modelagem da entidade **Produto** (originada no Projeto Integrador *Achô*) para gerenciar itens, preços base, descontos percentuais e estoque com persistência local em arquivo de texto (`.txt`).
+Projeto acadêmico desenvolvido para a disciplina de **Estrutura de Dados**, com o objetivo de aplicar conceitos de organização de dados, algoritmos de ordenação, busca binária e persistência de informações.
 
----
+## Sobre o projeto
 
-## 📋 Funcionalidades (CRUD)
+O Sistema de Gerenciamento de Produtos é uma aplicação de console desenvolvida em linguagem C para realizar o gerenciamento de registros de produtos.
 
-O sistema opera através de um menu interativo em console com as seguintes operações:
+O sistema permite incluir, alterar, excluir, consultar e listar produtos, utilizando o SKU como identificador único de cada registro.
 
-1. **Incluir Produto:** Cadastra um novo item validando a unicidade do `SKU` (chave primária) via busca binária, solicita confirmação (`S/N`), insere em memória, ordena os registros e atualiza o arquivo `.txt`.
-2. **Alterar Produto:** Localiza o registro pelo `SKU` via busca binária, permite atualizar seus atributos (nome, categoria, preço base, desconto e estoque), exige confirmação (`S/N`), reordena e salva no arquivo.
-3. **Excluir Produto:** Localiza o registro pelo `SKU`, solicita confirmação explícita (`S/N`), remove da memória e atualiza o arquivo `.txt`.
-4. **Consultar Produto:** Utiliza **Busca Binária** para localizar um produto pelo `SKU` e exibe todos os seus dados, incluindo o cálculo dinâmico do **Preço Final** com desconto (preservando o `precoBase` original).
-5. **Listar Produtos:** Exibe todos os registros armazenados em formato tabular organizado e ordenados crescentemente pelo `SKU`.
-6. **Encerrar Sistema:** Finaliza a execução de forma segura mantendo a integridade dos dados gravados.
+Os dados são armazenados em um arquivo de texto (`.txt`), garantindo sua persistência mesmo após o encerramento do programa.
 
----
+## Funcionalidades
 
-## 🧠 Conceitos de Estrutura de Dados e POO Aplicados
+- **Incluir produtos:** cadastrar novos produtos.
+- **Alterar produtos:** modificar informações de produtos existentes.
+- **Excluir produtos:** remover produtos cadastrados.
+- **Consultar produtos:** localizar registros pelo SKU.
+- **Listar produtos:** visualizar todos os produtos cadastrados.
+- **Calcular preço final:** aplicar descontos percentuais sobre o preço base.
+- **Persistência de dados:** salvar e recuperar informações por meio de arquivo de texto.
 
-* **Struct (`Produto`):** Armazenamento dos registros em memória (`sku`, `nome`, `categoria`, `precoBase`, `desconto`, `estoque`).
-* **Programação Orientada a Objetos (`GerenciadorProdutos`):** Encapsulamento do vetor de produtos e das regras de negócio em uma classe gerenciadora.
-* **Ordenação Manual:** Implementação própria de algoritmo de ordenação (**Insertion Sort** / **Quick Sort**) pelo campo `sku` (sem uso de `std::sort`), executada após inclusões e alterações.
-* **Busca Binária Manual:** Implementação própria da busca binária sobre o vetor ordenado pelo `sku` (sem uso de `std::binary_search`).
-* **Persistência em Arquivo Texto (`.txt`):** Leitura automática ao iniciar o sistema e gravação imediata após modificações em `dados/produtos.txt`, utilizando `;` como delimitador de campos.
+## Estrutura dos dados
 
----
+Cada produto possui os seguintes atributos:
 
-## 📁 Estrutura do Projeto
+| Atributo | Tipo | Descrição |
+|---|---|---|
+| SKU | int | Identificador único |
+| Nome | char[100] | Nome do produto |
+| Categoria | char[50] | Categoria do produto |
+| Preço base | double | Preço original |
+| Desconto | double | Percentual de desconto |
+| Estoque | int | Quantidade disponível |
+
+## Conceitos aplicados
+
+- Struct para organização dos registros;
+- Vetores estáticos para armazenamento em memória;
+- Modularização com arquivos `.h` e `.c`;
+- Manipulação de arquivos em C;
+- Algoritmos de ordenação implementados manualmente;
+- Busca binária;
+- Persistência de dados em arquivos `.txt`.
+
+## Tecnologias utilizadas
+
+- Linguagem C (C99/C11)
+- GCC
+- Visual Studio Code
+- Git e GitHub
+
+## Organização do projeto
 
 ```text
-ACHO_PRODUTOS/
-├── main.cpp              # Menu principal (opções 1 a 6) e controle de fluxo
+acho-produtos-cpp/
+│
+├── main.c
+│
 ├── include/
-│   ├── produto.h         # Definição da struct Produto e da classe GerenciadorProdutos
-│   ├── ordenacao.h       # Assinatura da função de ordenação manual
-│   ├── busca.h           # Assinatura da função de busca binária manual
-│   └── arquivos.h        # Assinaturas de leitura e gravação no arquivo .txt
+│   ├── produto.h
+│   ├── arquivos.h
+│   ├── ordenacao.h
+│   ├── busca.h
+│   └── crud.h
+│
 ├── src/
-│   ├── produto.cpp       # Implementação das operações de CRUD e listagem formatada
-│   ├── ordenacao.cpp     # Implementação do algoritmo de ordenação pelo campo sku
-│   ├── busca.cpp         # Implementação da busca binária sobre o vetor ordenado
-│   └── arquivos.cpp      # Manipulação de leitura/escrita em dados/produtos.txt
+│   ├── produto.c
+│   ├── arquivos.c
+│   ├── ordenacao.c
+│   ├── busca.c
+│   └── crud.c
+│
 └── dados/
-    └── produtos.txt      # Base de dados textual com registros de demonstração
+    └── produtos.txt
 ```
 
-### Formato do Arquivo `dados/produtos.txt`
-Cada linha representa um produto com campos separados por ponto e vírgula (`;`):
-```text
-sku;nome;categoria;precoBase;desconto;estoque
-101;Fone Bluetooth Studio;Eletronicos;399.90;35.0;15
-105;Cafeteira Compacta;Casa;249.90;24.0;8
-```
-
----
-
-## 🚀 Como Compilar e Executar
+## Como executar
 
 ### Pré-requisitos
-* Compilador C++ com suporte a C++17 ou superior (`g++`, `clang++` ou MinGW no Windows).
 
-### Compilação via Terminal
-Na raiz do projeto, execute:
+Ter o compilador GCC instalado.
+
+### 1. Clonar o repositório
 
 ```bash
-g++ -std=c++17 -Iinclude main.cpp src/*.cpp -o acho_produtos
+git clone https://github.com/yasmimlsg-dev/acho-produtos-cpp.git
 ```
 
-### Execução
-* **Linux / macOS:**
-  ```bash
-  ./acho_produtos
-  ```
-* **Windows (CMD / PowerShell):**
-  ```cmd
-  acho_produtos.exe
-  ```
+### 2. Acessar a pasta
 
-> **Nota:** Certifique-se de executar o binário a partir da pasta raiz do projeto para que o caminho relativo `dados/produtos.txt` seja localizado corretamente.
+```bash
+cd acho-produtos-cpp
+```
+
+### 3. Compilar o projeto
+
+```bash
+gcc -std=c11 -Wall -Wextra main.c src/*.c -o sistema
+```
+
+### 4. Executar
+
+Linux:
+
+```bash
+./sistema
+```
+
+Windows:
+
+```bash
+sistema.exe
+```
+
+**Observação:** execute o programa a partir da pasta raiz para que o caminho do arquivo de armazenamento seja localizado corretamente.
+
+## Regras de negócio
+
+- Todo produto deve possuir um SKU inteiro positivo e exclusivo.
+- O SKU será utilizado como chave primária.
+- Os registros devem permanecer ordenados pelo SKU.
+- As consultas devem utilizar busca binária.
+- O preço final deve ser calculado a partir do preço base e do percentual de desconto.
+- O preço base original deve ser preservado.
+- Os dados devem ser atualizados no arquivo após operações confirmadas de inclusão, alteração e exclusão.
+
+## Objetivo acadêmico
+
+O projeto busca integrar os conhecimentos de Estrutura de Dados por meio do desenvolvimento de um sistema de cadastro modular, trabalhando manipulação de registros, organização de vetores, algoritmos de ordenação e busca e armazenamento persistente de informações.
 
 ---
 
-## 👥 Equipe e Módulos de Desenvolvimento
+**Projeto acadêmico — Disciplina de Estrutura de Dados**
 
-| Módulo | Responsabilidade | Integrante |
-| :--- | :--- | :--- |
-| **Módulo 1** | Estrutura de Dados (`struct`) e Persistência (`.txt`) |
-| **Módulo 2** | Algoritmos de Ordenação e Busca Binária |
-| **Módulo 3** | CRUD — Inclusão e Consulta de Produtos |
-| **Módulo 4** | CRUD — Alteração e Exclusão de Produtos |
-| **Módulo 5** | Interface Principal (Menu), Listagem e Integração |
-
----
-
-## 📄 Licença
-Projeto desenvolvido exclusivamente para fins acadêmicos nas disciplinas de **Estrutura de Dados** e **Programação Orientada a Objetos**.
+**Linguagem:** C (C99/C11)
