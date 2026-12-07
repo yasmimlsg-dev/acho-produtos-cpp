@@ -14,6 +14,9 @@ typedef struct {
     int estoque;
 } Produto;
 
+void cadastrar_produto(Produto lista[], int *quantidade);
+void consultar_produto(const Produto lista[], int quantidade);
+
 // Base da função para aplicar desconto no valorFinal sem alterar o valorBase
 double calcularPrecoFinal(double precoBase, double desconto);
 
