@@ -89,8 +89,19 @@ void consultar_produto(const Produto lista[], int quantidade) {
     }
 }
 
-// Regras da aplicação do desconto
+// Regras da aplicação do desconto (RN03)
 double calcularPrecoFinal(double precoBase, double desconto) {
+    // Preço base negativo não é válido: o preço final fica zerado.
+    if (precoBase < 0.0) {
+        return 0.0;
+    }
+
+    // O desconto é um percentual e deve ficar entre 0 e 100.
+    if (desconto < 0.0) {
+        desconto = 0.0;
+    } else if (desconto > 100.0) {
+        desconto = 100.0;
+    }
 
     double valorDesconto = precoBase * desconto / 100.0;
 
