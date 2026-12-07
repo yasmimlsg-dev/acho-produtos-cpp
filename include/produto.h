@@ -54,7 +54,12 @@ typedef struct {
     Alinhamento alinhamento;
 } Coluna;
 
-void cadastrar_produto(Produto lista[], int *quantidade);
+// A fila de inclusao fica em fila.h
+struct FilaProdutos;
+
+// Modulo 3: os produtos confirmados entram numa fila e depois sao
+// processados na ordem de chegada, indo para o catalogo ordenado por SKU.
+void cadastrar_produto(Produto lista[], int *quantidade, struct FilaProdutos *fila);
 void consultar_produto(const Produto lista[], int quantidade);
 int editarProduto(Produto produtos[], int quantidade);
 int removerProduto(Produto produtos[], int *quantidade);
