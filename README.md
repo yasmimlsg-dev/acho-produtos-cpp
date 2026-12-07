@@ -72,7 +72,9 @@ acho-produtos-cpp/
 │   └── crud.c
 │
 ├── tests/
-│   └── teste_modulo2.c
+│   ├── teste_modulo2.c
+│   ├── teste_modulo3.c
+│   └── teste_modulo5.c
 │
 └── dados/
     └── produtos.txt
@@ -124,6 +126,15 @@ sistema.exe
 gcc -std=c11 -Wall -Wextra -Wpedantic -Werror tests/teste_modulo2.c src/ordenacao.c src/busca.c src/arquivos.c src/produto.c -o teste_modulo2
 ./teste_modulo2
 ```
+
+### 6. Executar testes do Módulo 5 (Interface e Listagem)
+
+```bash
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror tests/teste_modulo5.c src/ordenacao.c src/busca.c src/arquivos.c src/produto.c -o teste_modulo5
+./teste_modulo5
+```
+
+O teste mostra a listagem tabular (lista vazia, produtos fora de ordem e os produtos de `dados/produtos.txt`) e apenas lê o arquivo, sem alterá-lo.
 
 ## Regras de negócio
 
