@@ -16,9 +16,8 @@
  *    - Módulo 1 (arquivos.h):  carregarProdutos() e salvarProdutos()
  *    - Módulo 2 (ordenacao.h): ordenarProdutos() e estaOrdenadoPorSku()
  *    - Módulo 3 (produto.h):   cadastrar_produto() e consultar_produto()
- *    - Módulo 4: as opções 2 (Alterar) e 3 (Excluir) estão marcadas com
- *      "INTEGRACAO MODULO 4" no switch do main(). Quando as funções ficarem
- *      prontas, basta trocar o aviso pela chamada da função.
+ *      (a inclusão passa pela fila de fila.h antes de ir para o catálogo)
+ *    - Módulo 4 (produto.h):   editarProduto() e removerProduto()
  *    - Módulo 5 (produto.h):   listar_produtos()
  * ============================================================================
  */
@@ -36,10 +35,7 @@
 #include "include/produto.h"
 #include "include/arquivos.h"
 #include "include/ordenacao.h"
-
-/* Caminho usado apenas nas mensagens ao usuário.
- * A leitura e a gravação de verdade ficam em src/arquivos.c (Módulo 1). */
-#define ARQUIVO_DADOS "dados/produtos.txt"
+#include "include/fila.h"
 
 /* Linha de "=" do menu principal (40 caracteres). */
 #define BORDA_MENU "========================================"
@@ -185,9 +181,9 @@ static void exibirBoasVindas(int quantidade) {
     printf("%s\n", BORDA_MENU);
 
     if (quantidade > 0) {
-        printf("%d produto(s) carregado(s) de %s\n", quantidade, ARQUIVO_DADOS);
+        printf("%d produto(s) carregado(s) de %s\n", quantidade, obterCaminhoArquivo());
     } else {
-        printf("Nenhum produto carregado de %s.\n", ARQUIVO_DADOS);
+        printf("Nenhum produto carregado de %s.\n", obterCaminhoArquivo());
         printf("Dica: execute o programa a partir da pasta raiz do projeto\n");
         printf("(a pasta que contém a pasta dados/).\n");
     }
@@ -211,12 +207,6 @@ static void exibirMenu(int quantidade) {
     fflush(stdout);
 }
 
-/* Aviso para as opções cujo módulo ainda não foi integrado. */
-static void avisarNaoIntegrado(const char *operacao, int modulo) {
-    printf("\nA opção \"%s\" ainda não foi integrada (Módulo %d).\n", operacao, modulo);
-}
-
-
 /* ============================================================================
  *  PROGRAMA PRINCIPAL
  * ========================================================================== */
@@ -225,24 +215,40 @@ int main(void) {
     Produto lista[MAX_PRODUTOS];
     int quantidade;
     int opcao;
+    int avisouFila = 0;
+
+    // produtos confirmados que ainda vão entrar no catálogo
+    FilaProdutos filaInclusao;
+    inicializarFila(&filaInclusao);
+    int linhasIgnoradas = 0;
+    int copiaCriada = 0;
 
     configurarConsole();
 
     /* 1) Carga inicial dos registros do arquivo texto (RF01 / RNF03). */
-    quantidade = carregarProdutos(lista);
+    quantidade = carregarProdutosComRelatorio(lista, &linhasIgnoradas, &copiaCriada);
+
+    // Avisa se alguma linha do arquivo não foi carregada
+    if (linhasIgnoradas > 0) {
+        printf("Aviso: %d linha(s) de %s foram ignoradas (dados inválidos, "
+               "SKU repetido ou limite de %d produtos).\n",
+               linhasIgnoradas, obterCaminhoArquivo(), MAX_PRODUTOS);
+        if (copiaCriada) {
+            printf("Uma cópia do arquivo original foi salva em %s.bak.\n",
+                   obterCaminhoArquivo());
+        } else {
+            printf("Atenção: não foi possível criar a cópia %s.bak.\n",
+                   obterCaminhoArquivo());
+        }
+    }
 
     /*
      * 2) Garante que o vetor está ordenado pelo SKU antes de qualquer busca
-     *    binária (RNF05). Se o .txt foi editado à mão e veio fora de ordem,
-     *    o vetor é ordenado e o arquivo é regravado já em ordem.
+     *    binária (RNF05). Só ordena na memória, o arquivo é salvo
+     *    ordenado na próxima inclusão, alteração ou exclusão.
      */
     if (!estaOrdenadoPorSku(lista, quantidade)) {
         ordenarProdutos(lista, quantidade);
-
-        if (salvarProdutos(lista, quantidade)) {
-            printf("Aviso: %s estava fora de ordem e foi reordenado pelo SKU.\n",
-                   ARQUIVO_DADOS);
-        }
     }
 
     exibirBoasVindas(quantidade);
@@ -252,6 +258,11 @@ int main(void) {
         exibirMenu(quantidade);
         opcao = lerOpcaoMenu();
 
+        // o aviso da fila só vale para o "6" digitado logo depois dele
+        if (opcao != OPCAO_SAIR) {
+            avisouFila = 0;
+        }
+
         switch (opcao) {
             case OPCAO_INCLUIR:
                 /* Protege o vetor estático contra estouro de memória. */
@@ -259,20 +270,16 @@ int main(void) {
                     printf("\nLimite de %d produtos atingido. "
                            "Exclua um produto antes de incluir outro.\n", MAX_PRODUTOS);
                 } else {
-                    cadastrar_produto(lista, &quantidade);         /* Módulo 3 */
+                    cadastrar_produto(lista, &quantidade, &filaInclusao); /* Módulo 3 */
                 }
                 break;
 
             case OPCAO_ALTERAR:
-                /* INTEGRACAO MODULO 4: trocar a linha abaixo pela chamada da
-                 * função de alteração, por exemplo: alterar_produto(lista, quantidade); */
-                editarProduto(lista, quantidade);
+                editarProduto(lista, quantidade);                  /* Módulo 4 */
                 break;
 
             case OPCAO_EXCLUIR:
-                /* INTEGRACAO MODULO 4: trocar a linha abaixo pela chamada da
-                 * função de exclusão, por exemplo: excluir_produto(lista, &quantidade); */
-                removerProduto(lista, &quantidade);
+                removerProduto(lista, &quantidade);                /* Módulo 4 */
                 break;
 
             case OPCAO_CONSULTAR:
@@ -284,13 +291,24 @@ int main(void) {
                 break;
 
             case OPCAO_SAIR:
+                // se a gravação falhou, ainda tem produto esperando na fila
+                if (!filaVazia(&filaInclusao) && !avisouFila) {
+                    printf("\nAtenção: %d produto(s) na fila ainda não foram salvos.\n",
+                           filaInclusao.tamanho);
+                    printf("Escolha 1 para tentar salvar de novo, "
+                           "ou 6 outra vez para sair sem salvar.\n");
+                    avisouFila = 1;
+                    opcao = 0;   // não sai do menu ainda
+                    break;
+                }
+
                 /*
                  * 4) Encerramento seguro (RF10). Não é preciso gravar aqui:
                  *    o arquivo já é regravado, ordenado, logo após cada
                  *    inclusão, alteração ou exclusão (RF02 / RNF04).
                  */
                 printf("\nEncerrando o sistema... Os dados estão salvos em %s.\n",
-                       ARQUIVO_DADOS);
+                       obterCaminhoArquivo());
                 printf("Até logo!\n");
                 break;
 
