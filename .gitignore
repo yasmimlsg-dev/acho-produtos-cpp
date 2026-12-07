@@ -5,3 +5,9 @@ sistema
 teste_modulo2
 teste_modulo3
 teste_modulo5
+teste_modulo1
+teste_modulo4
+tests/tmp_*
+dados/*.tmp
+dados/*.bak
+teste_fila
