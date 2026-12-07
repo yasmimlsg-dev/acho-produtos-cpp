@@ -2,4 +2,8 @@
 *.o
 *.out
 sistema
-teste_modulo2
+tests/
+outputs/
+.vscode/
+build/
+dados/
