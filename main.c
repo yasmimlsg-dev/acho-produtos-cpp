@@ -266,13 +266,13 @@ int main(void) {
             case OPCAO_ALTERAR:
                 /* INTEGRACAO MODULO 4: trocar a linha abaixo pela chamada da
                  * função de alteração, por exemplo: alterar_produto(lista, quantidade); */
-                avisarNaoIntegrado(lista, quantidade);
+                editarProduto(lista, quantidade);
                 break;
 
             case OPCAO_EXCLUIR:
                 /* INTEGRACAO MODULO 4: trocar a linha abaixo pela chamada da
                  * função de exclusão, por exemplo: excluir_produto(lista, &quantidade); */
-                avisarNaoIntegrado(lista, &quantidade);
+                removerProduto(lista, &quantidade);
                 break;
 
             case OPCAO_CONSULTAR:
