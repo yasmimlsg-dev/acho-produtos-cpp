@@ -8,7 +8,6 @@
 #include <math.h>
 #include <locale.h>
 
-#include "produto.h"
 #include "../include/arquivos.h"
 #include "../include/produto.h"
 #include "../include/busca.h"
