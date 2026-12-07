@@ -1,5 +1,5 @@
-101;Fone Bluetooth Studio;Eletronicos;200.00;10.0;15
-102;Teclado Mecanico;Informatica;150.00;5.0;20
-103;Mouse Gamer;Informatica;90.00;0.0;30
-104;Monitor LED;Eletronicos;850.00;15.0;8
-105;Cadeira Gamer;Moveis;1200.00;20.0;5
+101;Fone Bluetooth Studio;Eletronicos;200.00;10.00;15
+102;Teclado Mecanico;Informatica;150.00;5.00;20
+103;Mouse Gamer;Informatica;90.00;0.00;30
+104;Monitor LED;Eletronicos;850.00;15.00;8
+105;Cadeira Gamer;Moveis;1200.00;20.00;5
