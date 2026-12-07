@@ -12,93 +12,21 @@
 #include "../include/produto.h"
 #include "../include/busca.h"
 #include "../include/ordenacao.h"
+#include "../include/fila.h"
 
-// Cadastra um novo produto.
-void cadastrar_produto(Produto lista[], int *quantidade) {
-    Produto novo_produto;
-    char confirmacao;
-
-    printf("\n========== CADASTRO DO PRODUTO ==========\n");
-
-    printf("Digite o código SKU do produto ");
-    scanf("%d", &novo_produto.sku);
-
-    printf("Digite o nome do produto: ");
-    scanf(" %99[^\n]", novo_produto.nome);
-
-    printf("Digite a categoria em que o produto se encontra: ");
-    scanf(" %49[^\n]", novo_produto.categoria);
-
-    printf("Digite o preço bruto do produto: R$ ");
-    scanf("%lf", &novo_produto.precoBase);
-
-    printf("Digite o percentual de desconto do produto: (%%): ");
-    scanf("%lf", &novo_produto.desconto);
-
-    printf("Digite a quantidade disponível do produto: ");
-    scanf("%d", &novo_produto.estoque);
-
-    printf("\n========== DADOS DO PRODUTO ==========\n");
-
-    printf("SKU: %d\n", novo_produto.sku);
-    printf("Nome: %s\n", novo_produto.nome);
-    printf("Categoria: %s\n", novo_produto.categoria);
-    printf("Preco base: R$ %.2f\n", novo_produto.precoBase);
-    printf("Desconto: %.2f%%\n", novo_produto.desconto);
-
-    printf("Preco final: R$ %.2f\n",
-           calcularPrecoFinal(novo_produto.precoBase, novo_produto.desconto));
-
-    printf("Estoque: %d\n", novo_produto.estoque);
-
-    printf("\nDeseja confirmar o cadastro? (S/N): ");
-    scanf(" %c", &confirmacao);
-
-    if (confirmacao == 'S' || confirmacao == 's'){
-        lista[*quantidade] = novo_produto;
-        (*quantidade)++;
-
-        ordenarProdutos(lista, *quantidade);
-        salvarProdutos(lista, *quantidade);
-
-        printf("\nProduto cadastrado com sucesso!\n");
-    } else{
-        printf("\nCadastro cancelado!\n");
-    }
-}
-
-// Consulta um produto pelo SKU.
-void consultar_produto(const Produto lista[], int quantidade) {
-    int sku;
-    int indice;
-
-    printf("\n========== CONSULTA DE PRODUTO ==========\n");
-
-    printf("Digite o SKU: ");
-    scanf("%d", &sku);
-
-    indice = buscarProdutoPorSku(lista, quantidade, sku);
-
-    if (indice == -1) {
-        printf("\nProduto nao encontrado!\n");
-    } else {
-        printf("\n========== DADOS DO PRODUTO ==========\n");
-
-        printf("SKU: %d\n", lista[indice].sku);
-        printf("Nome: %s\n", lista[indice].nome);
-        printf("Categoria: %s\n", lista[indice].categoria);
-        printf("Preco base: R$ %.2f\n", lista[indice].precoBase);
-        printf("Desconto: %.2f%%\n", lista[indice].desconto);
-
-        printf("Preco final: R$ %.2f\n",
-               calcularPrecoFinal(lista[indice].precoBase, lista[indice].desconto));
-
-        printf("Estoque: %d\n", lista[indice].estoque);
-    }
-}
-
-// Regras da aplicação do desconto
+// Regras da aplicação do desconto (RN03)
 double calcularPrecoFinal(double precoBase, double desconto) {
+    if (precoBase <= 0) {
+        return 0;
+    }
+
+    // desconto fora de 0 a 100 fica no limite
+    if (desconto < 0) {
+        desconto = 0;
+    }
+    if (desconto > 100) {
+        desconto = 100;
+    }
 
     double valorDesconto = precoBase * desconto / 100.0;
 
@@ -353,6 +281,25 @@ static int converterDoublePonto(const char texto[],
 }
 
 
+// O arquivo guarda preco e desconto com duas casas (%.2f).
+// Com mais casas o valor muda ao salvar (0.004 vira 0.00),
+// entao nao deixamos digitar mais que duas.
+static int temMaisDeDuasCasas(const char texto[]) {
+    const char *ponto = strchr(texto, '.');
+    int casas = 0;
+
+    if (ponto == NULL) {
+        return 0;
+    }
+
+    for (const char *p = ponto + 1; isdigit((unsigned char)*p); p++) {
+        casas++;
+    }
+
+    return casas > 2;
+}
+
+
 /* ============================================================
    5. LEITURA DOS CAMPOS
    ============================================================ */
@@ -526,6 +473,13 @@ static int lerDoubleOpcional(const char *mensagem,
         if (!converterDoublePonto(entrada, &numero)) {
 
             printf("Numero invalido. Utilize ponto decimal.\n");
+
+            continue;
+        }
+
+        if (temMaisDeDuasCasas(entrada)) {
+
+            printf("Use no maximo duas casas decimais (ex.: 199.90).\n");
 
             continue;
         }
@@ -1162,6 +1116,301 @@ static int persistirProdutosAtualizados(
     retorno = salvarProdutos(produtos, quantidade);
 
     return (retorno == PERSISTENCIA_RETORNO_SUCESSO);
+}
+
+
+/* ============================================================
+   12-B. CADASTRO E CONSULTA (MODULO 3)
+   ============================================================ */
+
+// Usa o lerLinha da edicao em vez do scanf. Se o usuario digitar
+// letra no lugar de numero, pergunta de novo e nao estraga os
+// proximos campos.
+
+static int lerInteiro(const char *mensagem, int *valor) {
+    char entrada[TAM_BUFFER_NUMERICO];
+
+    while (1) {
+        int r = lerLinha(mensagem, entrada, sizeof(entrada));
+
+        if (r == LEITURA_FIM || r == LEITURA_ERRO) {
+            return 0;
+        }
+        if (r == LEITURA_OK && converterInteiro(entrada, valor)) {
+            return 1;
+        }
+
+        printf("Digite apenas numeros inteiros.\n");
+    }
+}
+
+static int lerDecimal(const char *mensagem, double *valor) {
+    char entrada[TAM_BUFFER_NUMERICO];
+
+    while (1) {
+        int r = lerLinha(mensagem, entrada, sizeof(entrada));
+
+        if (r == LEITURA_FIM || r == LEITURA_ERRO) {
+            return 0;
+        }
+
+        if (r != LEITURA_OK || !converterDoublePonto(entrada, valor)) {
+            printf("Numero invalido. Use ponto (ex.: 199.90).\n");
+        } else if (temMaisDeDuasCasas(entrada)) {
+            printf("Use no maximo duas casas decimais (ex.: 199.90).\n");
+        } else {
+            return 1;
+        }
+    }
+}
+
+// validarTexto ja recusa texto vazio e ';' (o ';' quebra o arquivo)
+static int lerTexto(const char *mensagem, char destino[], size_t tamanho,
+                    const char *campo) {
+    while (1) {
+        int r = lerLinha(mensagem, destino, tamanho);
+
+        if (r == LEITURA_FIM || r == LEITURA_ERRO) {
+            return 0;
+        }
+
+        if (r == LEITURA_EXCESSO) {
+            printf("%s muito grande (maximo %d caracteres).\n",
+                   campo, (int)tamanho - 1);
+        } else if (validarTexto(destino, tamanho, campo)) {
+            return 1;
+        }
+    }
+}
+
+// RN01: SKU positivo e sem repetir, nem no catalogo nem na fila
+static int lerSkuNovo(const Produto lista[], int quantidade,
+                      const FilaProdutos *fila, int *sku) {
+    while (1) {
+        if (!lerInteiro("Digite o codigo SKU do produto: ", sku)) {
+            return 0;
+        }
+
+        if (*sku <= 0) {
+            printf("Informe um SKU inteiro maior que zero.\n");
+        } else if (skuExiste(lista, quantidade, *sku)) {
+            printf("SKU %d ja cadastrado. Informe outro SKU.\n", *sku);
+        } else if (skuNaFila(fila, *sku)) {
+            printf("SKU %d ja esta na fila de inclusao. Informe outro SKU.\n", *sku);
+        } else {
+            return 1;
+        }
+    }
+}
+
+static int lerPreco(double *preco) {
+    while (1) {
+        if (!lerDecimal("Digite o preco base do produto (ex.: 199.90): R$ ", preco)) {
+            return 0;
+        }
+        if (*preco > 0) {
+            return 1;
+        }
+        printf("O preco precisa ser maior que zero.\n");
+    }
+}
+
+static int lerDesconto(double *desconto) {
+    while (1) {
+        if (!lerDecimal("Digite o percentual de desconto (0 a 100): ", desconto)) {
+            return 0;
+        }
+        if (*desconto >= 0 && *desconto <= 100) {
+            return 1;
+        }
+        printf("O desconto precisa estar entre 0 e 100.\n");
+    }
+}
+
+static int lerEstoque(int *estoque) {
+    while (1) {
+        if (!lerInteiro("Digite a quantidade em estoque: ", estoque)) {
+            return 0;
+        }
+        if (*estoque >= 0) {
+            return 1;
+        }
+        printf("O estoque nao pode ser negativo.\n");
+    }
+}
+
+// Le todos os campos e mostra o produto para conferir.
+// Retorna 0 se a entrada acabou no meio.
+static int lerNovoProduto(const Produto lista[], int quantidade,
+                          const FilaProdutos *fila, Produto *novo) {
+    memset(novo, 0, sizeof(*novo));
+
+    int ok = lerSkuNovo(lista, quantidade, fila, &novo->sku)
+          && lerTexto("Digite o nome do produto: ",
+                      novo->nome, sizeof(novo->nome), "Nome")
+          && lerTexto("Digite a categoria do produto: ",
+                      novo->categoria, sizeof(novo->categoria), "Categoria")
+          && lerPreco(&novo->precoBase)
+          && lerDesconto(&novo->desconto)
+          && lerEstoque(&novo->estoque);
+
+    if (!ok) {
+        return 0;
+    }
+
+    printf("\n========== DADOS DO PRODUTO ==========\n");
+    exibirProduto(novo);
+    printf("Preco final: ");
+    imprimirDoublePonto(calcularPrecoFinal(novo->precoBase, novo->desconto));
+    printf("\n");
+
+    return 1;
+}
+
+// Tira o produto da lista se nao conseguiu salvar
+static void desfazerInclusao(Produto lista[], int *quantidade, int sku) {
+    int pos = buscarProdutoPorSku(lista, *quantidade, sku);
+
+    if (pos == -1) {
+        return;
+    }
+
+    for (int i = pos; i < *quantidade - 1; i++) {
+        lista[i] = lista[i + 1];
+    }
+    (*quantidade)--;
+}
+
+// Tira os produtos da fila, um por um, na ordem em que chegaram,
+// e coloca no catalogo. No final ordena por SKU e salva no arquivo.
+static void processarFila(Produto lista[], int *quantidade, FilaProdutos *fila) {
+    Produto incluidos[MAX_PRODUTOS];
+    int totalIncluidos = 0;
+    Produto p;
+
+    if (*quantidade + fila->tamanho > MAX_PRODUTOS) {
+        printf("\nNao cabe tudo no catalogo (limite de %d produtos).\n", MAX_PRODUTOS);
+        return;
+    }
+
+    printf("\n========== PROCESSANDO A FILA ==========\n");
+    mostrarFila(fila);
+
+    while (desenfileirar(fila, &p)) {
+        // enquanto o produto esperava, uma alteracao pode ter
+        // usado o mesmo SKU no catalogo
+        if (skuExiste(lista, *quantidade, p.sku)) {
+            printf("SKU %d ja existe no catalogo. Produto descartado.\n", p.sku);
+            continue;
+        }
+
+        lista[*quantidade] = p;
+        (*quantidade)++;
+        incluidos[totalIncluidos] = p;
+        totalIncluidos++;
+
+        printf("Saiu da fila: SKU %d - %s\n", p.sku, p.nome);
+    }
+
+    if (totalIncluidos == 0) {
+        return;
+    }
+
+    ordenarProdutos(lista, *quantidade);
+
+    // se nao salvou, tira do catalogo e devolve tudo para a fila
+    // na mesma ordem, para tentar de novo depois
+    if (!persistirProdutosAtualizados(lista, *quantidade)) {
+        for (int i = 0; i < totalIncluidos; i++) {
+            desfazerInclusao(lista, quantidade, incluidos[i].sku);
+            enfileirar(fila, incluidos[i]);
+        }
+
+        printf("\nFalha ao salvar os produtos. %d produto(s) voltaram para a fila.\n",
+               totalIncluidos);
+        printf("Escolha a opcao 1 de novo para tentar salvar.\n");
+        return;
+    }
+
+    printf("\n%d produto(s) cadastrado(s) com sucesso!\n", totalIncluidos);
+}
+
+// Cadastra produtos. Cada produto confirmado entra na fila e,
+// quando o usuario termina, a fila e processada e salva.
+void cadastrar_produto(Produto lista[], int *quantidade, FilaProdutos *fila) {
+    Produto novo;
+    int continuar = 1;
+
+    if (lista == NULL || quantidade == NULL || fila == NULL) {
+        return;
+    }
+
+    printf("\n========== CADASTRO DO PRODUTO ==========\n");
+
+    if (!filaVazia(fila)) {
+        printf("Tem produto que nao foi salvo na ultima tentativa.\n");
+        mostrarFila(fila);
+        continuar = confirmarSimNao("Deseja cadastrar mais produtos antes de salvar? (S/N): ") == 1;
+    }
+
+    while (continuar) {
+        if (*quantidade + fila->tamanho >= MAX_PRODUTOS) {
+            printf("\nLimite de %d produtos atingido.\n", MAX_PRODUTOS);
+            break;
+        }
+
+        if (!lerNovoProduto(lista, *quantidade, fila, &novo)) {
+            printf("\nCadastro cancelado.\n");
+            break;
+        }
+
+        if (confirmarSimNao("\nDeseja confirmar o cadastro? (S/N): ") == 1) {
+            enfileirar(fila, novo);
+            printf("\nSKU %d entrou na fila.\n", novo.sku);
+            mostrarFila(fila);
+        } else {
+            printf("\nCadastro cancelado!\n");
+        }
+
+        continuar = confirmarSimNao("\nDeseja cadastrar outro produto? (S/N): ") == 1;
+    }
+
+    if (filaVazia(fila)) {
+        return;
+    }
+
+    processarFila(lista, quantidade, fila);
+}
+
+// Consulta um produto pelo SKU.
+void consultar_produto(const Produto lista[], int quantidade) {
+    int sku;
+
+    printf("\n========== CONSULTA DE PRODUTO ==========\n");
+
+    if (lista == NULL || quantidade <= 0) {
+        printf("\nNao existem produtos cadastrados.\n");
+        return;
+    }
+
+    if (!lerSKUOriginal(&sku)) {
+        printf("\nConsulta cancelada.\n");
+        return;
+    }
+
+    int pos = buscarProdutoPorSku(lista, quantidade, sku);
+
+    if (pos == -1) {
+        printf("\nProduto nao encontrado!\n");
+        return;
+    }
+
+    printf("\n========== DADOS DO PRODUTO ==========\n");
+    exibirProduto(&lista[pos]);
+    printf("Preco final: ");
+    imprimirDoublePonto(calcularPrecoFinal(lista[pos].precoBase,
+                                           lista[pos].desconto));
+    printf("\n");
 }
 
 
