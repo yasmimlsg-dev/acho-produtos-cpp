@@ -1,3 +1,5 @@
+/* sem isso, compilando com -DNDEBUG os assert não rodam */
+#undef NDEBUG
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
@@ -234,20 +236,26 @@ static void testarFluxosCrud(void) {
     printf("[OK] testarFluxosCrud\n");
 }
 
-static void testarIntegracaoModulo1EPersistencia(void) {
-    /* Backup exato dos bytes originais de dados/produtos.txt */
-    unsigned char backup[16384];
-    size_t tamanhoBackup = 0;
-    FILE *arqBackup = fopen(CAMINHO_DADOS, "rb");
-    assert(arqBackup != NULL);
-    tamanhoBackup = fread(backup, 1, sizeof(backup), arqBackup);
-    assert(tamanhoBackup > 0 && tamanhoBackup < sizeof(backup));
-    fclose(arqBackup);
+/*
+ * Integração com o Módulo 1. O dados/produtos.txt é só lido, a gravação
+ * é testada num arquivo temporário. As chamadas ficam fora do assert
+ * porque com -DNDEBUG o assert não executa o que está dentro dele.
+ */
+#define CAMINHO_TEMPORARIO "tests/tmp_teste_modulo2.txt"
 
+static void testarIntegracaoModulo1EPersistencia(void) {
     Produto lista[MAX_PRODUTOS];
-    int quantidade = carregarProdutos(lista);
+    int quantidade;
+    int resultado;
+
+    /* Lê os produtos de demonstração. */
+    resultado = definirCaminhoArquivo(CAMINHO_DADOS);
+    assert(resultado == 1);
+    quantidade = carregarProdutos(lista);
     assert(quantidade == 5);
-    assert(carregarProdutos(NULL) == 0);
+
+    resultado = carregarProdutos(NULL);
+    assert(resultado == 0);
 
     ordenarProdutos(lista, quantidade);
     assert(estaOrdenadoPorSku(lista, quantidade) == 1);
@@ -273,10 +281,16 @@ static void testarIntegracaoModulo1EPersistencia(void) {
     assert(buscarProdutoPorSku(lista, quantidade, 100) == 0);
     assert(buscarProdutoPorSku(lista, quantidade, 101) == 1);
 
-    /* Validação de salvarProdutos + recarga completa */
-    assert(salvarProdutos(NULL, 1) == 0);
-    assert(salvarProdutos(lista, -1) == 0);
-    assert(salvarProdutos(lista, quantidade) == 1);
+    /* Daqui para baixo, tudo é gravado no arquivo temporário. */
+    resultado = definirCaminhoArquivo(CAMINHO_TEMPORARIO);
+    assert(resultado == 1);
+
+    resultado = salvarProdutos(NULL, 1);
+    assert(resultado == 0);
+    resultado = salvarProdutos(lista, -1);
+    assert(resultado == 0);
+    resultado = salvarProdutos(lista, quantidade);
+    assert(resultado == 1);
 
     Produto recarregados[MAX_PRODUTOS];
     int qtdRecarregada = carregarProdutos(recarregados);
@@ -286,11 +300,8 @@ static void testarIntegracaoModulo1EPersistencia(void) {
         verificarProdutoIgual(&recarregados[i], &lista[i]);
     }
 
-    /* Restaura exatamente os bytes originais do arquivo do repositório */
-    FILE *arqRestore = fopen(CAMINHO_DADOS, "wb");
-    assert(arqRestore != NULL);
-    assert(fwrite(backup, 1, tamanhoBackup, arqRestore) == tamanhoBackup);
-    assert(fclose(arqRestore) == 0);
+    remove(CAMINHO_TEMPORARIO);
+    definirCaminhoArquivo(NULL);
 
     printf("[OK] testarIntegracaoModulo1EPersistencia\n");
 }
