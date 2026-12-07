@@ -71,6 +71,9 @@ acho-produtos-cpp/
 │   ├── busca.c
 │   └── crud.c
 │
+├── tests/
+│   └── teste_modulo2.c
+│
 └── dados/
     └── produtos.txt
 ```
@@ -114,6 +117,13 @@ sistema.exe
 ```
 
 **Observação:** execute o programa a partir da pasta raiz para que o caminho do arquivo de armazenamento seja localizado corretamente.
+
+### 5. Executar testes do Módulo 2 (Ordenação e Busca Binária)
+
+```bash
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror tests/teste_modulo2.c src/ordenacao.c src/busca.c src/arquivos.c src/produto.c -o teste_modulo2
+./teste_modulo2
+```
 
 ## Regras de negócio
 
