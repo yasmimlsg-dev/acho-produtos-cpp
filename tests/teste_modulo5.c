@@ -6,6 +6,8 @@
  * nenhum arquivo é alterado.
  */
 
+/* sem isso, compilando com -DNDEBUG os assert não rodam */
+#undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
 
